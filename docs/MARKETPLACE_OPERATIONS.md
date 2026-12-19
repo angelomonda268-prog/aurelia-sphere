@@ -1,6 +1,7 @@
 # AURELIA SPHERE Marketplace — Operations & Launch Guide
 
 ## Public routes
+- Unified administrator console: `/admin/` (existing admin role only)
 - Corporate website: `/`
 - Equipment marketplace: `/marketplace/`
 - Marketplace terms: `/marketplace/terms.html`
@@ -15,6 +16,9 @@ The existing corporate homepage remains the root site. The marketplace is a conn
 - Database and authentication: Supabase Postgres/Auth with row-level security.
 - Public API key: Supabase publishable key in browser code. Never place a service-role key in browser code.
 - Marketplace data: companies, company_members, equipment_categories, equipment_listings, listing_images, pricing_tiers, supplier_verifications, supplier_certifications, rfqs, rfq_supplier_invites, rfq_quotes, inquiries, inquiry_messages, marketplace_orders, order_milestones and marketplace_audit_logs.
+
+## Unified administrator access
+The `/admin/` route is the shared control-console entry point for both corporate and marketplace administration. It verifies the current signed-in user's existing `profiles.role` value. The existing administrator account is reused; no second admin identity or separate login system is created. The console links to the corporate controls at `/#portal` and marketplace controls at `/marketplace/#workspace`. Both modules continue to enforce their existing database policies.
 
 ## Roles
 The existing `profiles.role` values are unchanged. Marketplace company roles are held in `company_members.member_role`: owner, admin, buyer, supplier, procurement, sales and viewer. Company creation uses the `create_marketplace_company` RPC so the first owner is created atomically. Marketplace administration uses the existing profile role `admin`.
