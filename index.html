@@ -118,7 +118,7 @@ async function joinLiveKitCall(call){
   liveRoom.on(RoomEvent.Disconnected,()=>{setCallStatus('Call disconnected.');$('endCallBtn').hidden=true;clearCallMedia();liveRoom=null;activeCallId=null});
   await liveRoom.connect(data.url,data.token);
   await liveRoom.localParticipant.setMicrophoneEnabled(true);
-  stopCallRingtone();mondaPlaySound('call-connected');
+  stopCallRingtone();mondaPlaySound('record-start');mondaPlaySound('call-connected');
   if(call.call_type==='video')await liveRoom.localParticipant.setCameraEnabled(true);
   liveRoom.localParticipant.videoTrackPublications.forEach(pub=>{if(pub.track)attachLiveTrack(pub.track)});
   $('endCallBtn').hidden=false;
