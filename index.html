@@ -251,7 +251,20 @@ const mondaAnswers={
  contact:"You can reach AURELIA SPHERE by email at aureliasphere254@gmail.com or WhatsApp at +254752790855. Choose Contact us below to open the contact section, or use the WhatsApp link.",
  pricing:"Pricing depends on the scope, features and requirements of each project. Send us an enquiry describing what you need so the team can discuss the appropriate quotation. I cannot confirm a price without a project assessment.",
  location:"AURELIA SPHERE serves customers in Kenya and internationally. For enquiries, use the contact details or submit a project enquiry through this website.",
- support:"I can guide you around the company, services, enquiries and customer portal. For a person to assist with a specific project, email aureliasphere254@gmail.com or WhatsApp +254752790855."
+ support:"I can guide you around the company, services, enquiries and customer portal. For a person to assist with a specific project, email aureliasphere254@gmail.com or WhatsApp +254752790855.",
+ tech:"Technology is the use of tools, systems and scientific knowledge to solve problems. Common areas include software, websites, mobile apps, networks, cloud computing, cybersecurity, data and artificial intelligence. Tell me which area you want to explore and I can explain it with beginner-friendly examples.",
+ coding:"Coding means writing instructions that a computer can run. Start with HTML for page structure, CSS for appearance, and JavaScript for interactions. Practise by changing a heading, colour or button in a tiny page, then build a project one feature at a time.",
+ html:"HTML gives a webpage its structure. Example of a tiny page:\n\n<!doctype html>\n<html>\n<head><title>My first page</title></head>\n<body>\n  <h1>Hello, world!</h1>\n  <p>I am learning to build websites.</p>\n  <button onclick=\"alert('Welcome!')\">Click me</button>\n</body>\n</html>\n\nSave it as index.html and open it in a browser. HTML describes content; CSS styles it; JavaScript adds behaviour.",
+ css:"CSS controls how a webpage looks: colours, spacing, fonts and layout. Example:\n\nbody { font-family: Arial, sans-serif; background: #f3f5f8; }\nh1 { color: #15345b; }\nbutton { background: #d8b75f; padding: 12px 18px; border: 0; border-radius: 8px; }\n\nPut this inside a <style> element in the page's <head>, or save it in styles.css and link that file.",
+ javascript:"JavaScript makes websites interactive. Example:\n\nconst button = document.querySelector('button');\nbutton.addEventListener('click', () => {\n  alert('Your button works!');\n});\n\nPlace the script after the button or run it after the page loads. Learn variables, conditions, functions, events and arrays in that order.",
+ website:"To build a simple website: 1) Decide its purpose and audience. 2) Sketch the pages (Home, About, Services, Contact). 3) Create HTML structure. 4) Style it with responsive CSS. 5) Add JavaScript only where needed. 6) Test on a phone and computer. 7) Publish using a hosting provider. Never put passwords, API secrets or private keys in browser code.",
+ ideas:"Creative technology project ideas: a personal portfolio; a small-business service catalogue; a school revision quiz; a local events directory; a simple expense tracker; a recipe organiser; a booking request page; or a community learning hub. Start with one clear user problem and build the smallest useful version first.",
+ ai:"Artificial intelligence (AI) is software that performs tasks such as recognising patterns, generating text or images, and helping analyse information. Use AI responsibly: check important facts, protect private data, respect copyright, and keep a human in control of important decisions. AI outputs can be wrong.",
+ security:"Basic cybersecurity: use unique passwords and a password manager; enable multi-factor authentication; update devices and apps; avoid unknown links and attachments; back up important files; and never share one-time codes or secret API keys. For websites, validate inputs and enforce permissions on the server, not only in the browser.",
+ database:"A database stores and organises information. A website might store customer profiles, enquiries and products. Tables contain rows and columns. Use access rules so each customer can see only their own private records; never expose service-role keys or database passwords in frontend code.",
+ hosting:"Website hosting makes your site available on the internet. A typical beginner workflow is to keep code in GitHub, connect a deployment platform such as Vercel, and attach a domain when ready. Test the deployed site on mobile, and keep secrets in the platform's environment-variable settings rather than in public files.",
+ design:"Good digital design starts with the user. Make the main action obvious, use readable text, strong contrast, consistent spacing, simple navigation and layouts that work on small screens. Ask a few people to try the design and observe where they get confused.",
+ roadmap:"A beginner-friendly learning path: 1) Learn HTML structure. 2) Practise CSS layout and responsive design. 3) Learn JavaScript fundamentals. 4) Build three small projects. 5) Learn Git and GitHub. 6) Publish a website. 7) Then explore databases, authentication, APIs and security."
 };
 function mondaAdd(text,who='bot',links=[]){
  const box=$('mondaMessages');const item=document.createElement('div');item.className='mondaBubble '+(who==='user'?'mondaUser':'mondaBot');item.textContent=text;box.appendChild(item);
@@ -261,6 +274,19 @@ function mondaAdd(text,who='bot',links=[]){
 function mondaRespond(raw){
  const q=raw.toLowerCase().trim();let key='support';
  if(/who are you|what is aurelia|about (the )?(company|us)|what do you do|company about/.test(q))key='about';
+ else if(/html|webpage structure|markup/.test(q))key='html';
+ else if(/css|style a page|website design code/.test(q))key='css';
+ else if(/javascript|\bjs\b|interactive button|click event/.test(q))key='javascript';
+ else if(/code|coding|program|learn to build|beginner developer/.test(q))key='coding';
+ else if(/website|web site|build a site|make a site|create a site/.test(q))key='website';
+ else if(/idea|creative|project idea|what should i build/.test(q))key='ideas';
+ else if(/artificial intelligence|\bai\b|machine learning|chatbot/.test(q))key='ai';
+ else if(/cyber|security|password|phishing|protect.*site/.test(q))key='security';
+ else if(/database|supabase|store data|sql/.test(q))key='database';
+ else if(/host|publish|deploy|domain|github|vercel/.test(q))key='hosting';
+ else if(/design|ui|ux|colour|color|layout|logo/.test(q))key='design';
+ else if(/roadmap|where do i start|learning path|learn programming/.test(q))key='roadmap';
+ else if(/technology|tech|computer|internet|network|software|hardware/.test(q))key='tech';
  else if(/service|what can you do|offer|provide/.test(q))key='services';
  else if(/start|hire|work with|project|begin|onboard/.test(q))key='start';
  else if(/portal|login|log in|account|sign in|register|customer account/.test(q))key='portal';
@@ -274,12 +300,13 @@ function mondaRespond(raw){
  if(key==='portal')links=[{label:'Open client portal',href:'#portal'}];
  if(key==='contact')links=[{label:'Contact section',href:'#contact'},{label:'WhatsApp us',href:'https://wa.me/254752790855'},{label:'Email us',href:'mailto:aureliasphere254@gmail.com'}];
  if(key==='about')links=[{label:'Explore the website',href:'#home'},{label:'Our services',href:'#services'}];
+ if(key==='website'||key==='ideas'||key==='coding'||key==='roadmap')links=[{label:'Explore web development services',href:'#services'}];
  mondaAdd(mondaAnswers[key], 'bot',links);
 }
 $('mondaLauncher').addEventListener('click',()=>{$('mondaChatWidget').classList.add('open');if(!$('mondaMessages').children.length){mondaAdd('Hello! I’m MONDA, the AURELIA SPHERE website guide. I can explain what the company does, introduce our services, help you get started, and direct you to the right page. What would you like to know?')}$('mondaInput').focus()});
 $('mondaClose').addEventListener('click',()=>$('mondaChatWidget').classList.remove('open'));
 $('mondaInputRow').addEventListener('submit',e=>{e.preventDefault();const input=$('mondaInput');const value=input.value.trim();if(!value)return;mondaAdd(value,'user');input.value='';mondaRespond(value)});
-document.querySelectorAll('[data-monda]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.monda;const labels={about:'Tell me about AURELIA SPHERE',services:'What services do you offer?',start:'How do I get started?',contact:'How can I contact you?'};mondaAdd(labels[key],'user');mondaRespond(labels[key])}));
+document.querySelectorAll('[data-monda]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.monda;const labels={about:'Tell me about AURELIA SPHERE',services:'What services do you offer?',start:'How do I get started?',contact:'How can I contact you?',coding:'Teach me coding',ideas:'Give me creative technology project ideas',roadmap:'Give me a beginner coding learning path'};mondaAdd(labels[key],'user');mondaRespond(labels[key])}));
 
 await loadPublicServices();const {data:{session},error:sessionError}=await supabase.auth.getSession();if(session)await refresh();else if(sessionError)say('authMessage','Session check failed: '+sessionError.message);if(location.search.includes('code=')||location.hash.includes('access_token='))document.getElementById('portal').scrollIntoView({behavior:'smooth'});
 </script>
@@ -287,7 +314,7 @@ await loadPublicServices();const {data:{session},error:sessionError}=await supab
 <section id="mondaChatWidget" role="dialog" aria-label="MONDA AURELIA SPHERE assistant" aria-modal="false">
  <header id="mondaChatHeader"><div id="mondaAvatar">M</div><div><strong>MONDA</strong><small>AURELIA SPHERE • Website guide</small></div><button id="mondaClose" type="button" aria-label="Close assistant">×</button></header>
  <div id="mondaMessages" aria-live="polite" aria-relevant="additions"></div>
- <div id="mondaQuickReplies"><button class="mondaQuick" data-monda="about">About us</button><button class="mondaQuick" data-monda="services">Our services</button><button class="mondaQuick" data-monda="start">Get started</button><button class="mondaQuick" data-monda="contact">Contact us</button></div>
+ <div id="mondaQuickReplies"><button class="mondaQuick" data-monda="about">About us</button><button class="mondaQuick" data-monda="services">Our services</button><button class="mondaQuick" data-monda="start">Get started</button><button class="mondaQuick" data-monda="contact">Contact us</button><button class="mondaQuick" data-monda="coding">Learn coding</button><button class="mondaQuick" data-monda="ideas">Project ideas</button><button class="mondaQuick" data-monda="roadmap">Learning path</button></div>
  <form id="mondaInputRow"><input id="mondaInput" type="text" maxlength="500" placeholder="Ask MONDA a question…" autocomplete="off" aria-label="Your question"><button id="mondaSend" type="submit">Send</button></form>
  <div id="mondaFooter">MONDA provides guided information about AURELIA SPHERE.</div>
 </section></body></html>
