@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Protected AURELIA SPHERE unified administration console.">
+<title>Unified Admin Console | AURELIA SPHERE</title>
+<link rel="icon" href="../assets/aurelia-sphere-logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#070a10;--panel:#111925;--panel2:#151f2c;--gold:#d8ad50;--light:#f4d98f;--text:#f5f4ef;--muted:#a4adbb;--line:#d8ad5038;--danger:#ff8c8c;--green:#8bd7ad}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 0,#1e2b4055,transparent 38%),var(--bg);color:var(--text);font:15px/1.65 "DM Sans",sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1180px,calc(100% - 36px));margin:auto}
+header{position:sticky;top:0;z-index:10;background:#080b12ef;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px}.brand img{width:44px;height:44px}.brand b{display:block;font:800 13px Manrope;letter-spacing:1.2px}.brand small{color:var(--light);font-size:9px;letter-spacing:2px}.navlinks{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.navlinks a{font-size:12px;color:#d5d8df}.navlinks a:hover{color:var(--light)}
+main{padding:44px 0 80px}.eyebrow{font-size:10px;letter-spacing:3px;font-weight:700;color:var(--light);text-transform:uppercase}.hero{padding:34px 0 28px}.hero h1{font:800 clamp(32px,5vw,54px)/1.12 Manrope;letter-spacing:-1.5px;margin:12px 0}.gold{color:var(--light)}.muted{color:var(--muted)}.lead{max-width:760px;color:var(--muted)}
+.panel{background:linear-gradient(145deg,#141d2a,#0c111a);border:1px solid var(--line);border-radius:9px;padding:24px;margin:20px 0;box-shadow:0 16px 50px #0003}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px}input{min-width:0;width:100%;padding:13px;background:#080e17;color:white;border:1px solid #344255;border-radius:4px;font:inherit}button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 17px;border:1px solid var(--gold);border-radius:4px;background:linear-gradient(120deg,#a97925,var(--light));color:#12100a;font:700 12px "DM Sans",sans-serif;cursor:pointer}.ghost{background:transparent;color:var(--light)}button:disabled{opacity:.55;cursor:wait}.wide{grid-column:1/-1}.notice{min-height:22px;color:var(--muted);font-size:12px}.danger{color:var(--danger)}[hidden]{display:none!important}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}.metric{background:#101722;border:1px solid var(--line);padding:17px;border-radius:6px;min-width:0}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font:800 clamp(23px,3vw,31px) Manrope;color:var(--light);margin-top:5px}
+.modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module{display:block;background:linear-gradient(145deg,#151e2b,#0d121b);border:1px solid var(--line);padding:22px;border-radius:7px;transition:.18s}.module:hover{border-color:var(--gold);transform:translateY(-2px)}.module .symbol{font-size:26px;color:var(--light)}.module h2{font:700 20px Manrope;margin:7px 0}.module p{color:var(--muted);font-size:13px;margin:0 0 15px}.module span{color:var(--light);font-weight:700;font-size:12px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.account{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:23px 0;color:var(--muted);font-size:11px}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{grid-template-columns:1fr}.nav{align-items:flex-start;padding:13px 0;flex-direction:column}.navlinks{gap:13px}form{grid-template-columns:1fr}.form>*{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="../"><img src="../assets/aurelia-sphere-logo.svg" alt="AURELIA SPHERE logo"><span><b>AURELIA SPHERE</b><small>UNIFIED ADMINISTRATION</small></span></a><nav class="navlinks"><a href="../">Corporate website</a><a href="../marketplace/">Equipment marketplace</a><a href="mailto:aureliasphere254@gmail.com">Support email</a><button id="signOutBtn" class="ghost" type="button" hidden>Sign out</button></nav></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">ONE ACCOUNT · ONE CONTROL CENTRE</div><h1>Unified <span class="gold">Admin Console.</span></h1><p class="lead">Manage AURELIA SPHERE's corporate services, customer communications and equipment marketplace from one protected administrator entry point. Both management modules use the existing administrator identity.</p></section>
+<section id="authGate" class="panel"><h2>Administrator sign in</h2><p class="muted">Use the existing AURELIA SPHERE administrator account. This page does not create or promote accounts.</p><form id="loginForm"><input id="email" type="email" autocomplete="username" placeholder="Administrator email" required><input id="password" type="password" autocomplete="current-password" placeholder="Password" required><button class="wide" id="loginBtn" type="submit">Sign in securely</button></form><p id="authMessage" class="notice" aria-live="polite"></p><button id="googleBtn" class="ghost" type="button">Continue with Google</button><button id="resetBtn" class="ghost" type="button">Send password reset email</button></section>
+<section id="denied" class="panel" hidden><h2>Administrator access required</h2><p class="muted">This account is not assigned the administrator role. No management data has been opened.</p><p id="deniedMessage" class="notice danger"></p><button id="deniedSignOut" class="ghost" type="button">Sign out</button></section>
+<section id="adminApp" hidden>
+ <div class="panel"><div class="toprow"><div><div class="eyebrow">ACCESS VERIFIED</div><h2 style="font:800 24px Manrope;margin:5px 0">AURELIA SPHERE control centre</h2><div class="account" id="adminIdentity"></div></div><button id="refreshBtn" type="button" class="ghost">Refresh overview ↻</button></div><p class="muted">Live counts are read from the shared Supabase database. Detailed moderation and customer workflows open in the corresponding module below.</p><p class="notice" id="refreshMessage" aria-live="polite"></p></div>
+ <div class="eyebrow">PLATFORM OVERVIEW</div><div class="metrics">
+  <div class="metric"><small>Registered accounts</small><strong id="mProfiles">—</strong></div>
+  <div class="metric"><small>Corporate enquiries</small><strong id="mEnquiries">—</strong></div>
+  <div class="metric"><small>Conversations</small><strong id="mConversations">—</strong></div>
+  <div class="metric"><small>Call records</small><strong id="mCalls">—</strong></div>
+  <div class="metric"><small>Open content reports</small><strong id="mReports">—</strong></div>
+  <div class="metric"><small>Listings awaiting review</small><strong id="mListings">—</strong></div>
+  <div class="metric"><small>Supplier checks pending</small><strong id="mVerifications">—</strong></div>
+  <div class="metric"><small>Marketplace companies</small><strong id="mCompanies">—</strong></div>
+  <div class="metric"><small>Marketplace order records</small><strong id="mOrders">—</strong></div>
+ </div>
+ <div class="eyebrow" style="margin:28px 0 12px">MANAGEMENT MODULES</div>
+ <div class="modules">
+  <a class="module" href="../#portal"><div class="symbol">◈</div><h2>Corporate website management</h2><p>Review client enquiries, manage services, view customer records, handle content reports and announcements, and supervise customer messaging and calls.</p><span>Open corporate controls ↗</span></a>
+  <a class="module" href="../marketplace/#workspace"><div class="symbol">▦</div><h2>Equipment marketplace management</h2><p>Review equipment listings, inspect supplier verification documents, approve or reject supplier applications, manage company access and update order records.</p><span>Open marketplace controls ↗</span></a>
+ </div>
+ <div class="panel"><div class="toprow"><div><h2 style="font:700 18px Manrope;margin:0">One administrator identity</h2><p class="muted" style="margin:5px 0 0">The existing <b>aureliasphere254@gmail.com</b> profile is the administrator for both modules. Customer and supplier accounts remain standard accounts unless explicitly assigned an admin role by a trusted project owner.</p></div><span class="eyebrow">ROLE: ADMIN</span></div></div>
+</section>
+</main>
+<footer><div class="wrap">© <span id="year"></span> AURELIA SPHERE · Protected administration · <a href="../">Return to website</a></div></footer>
+<script>
+const supabase=window.supabase.createClient('https://ketrqekxcszpwpiizxfm.supabase.co','sb_publishable_EMowd-L_sMdXMkztsCgihA_dc5WhmZI',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+$('year').textContent=new Date().getFullYear();
+function say(id,msg){$(id).textContent=msg||''}
+function showAuth(message=''){ $('authGate').hidden=false;$('denied').hidden=true;$('adminApp').hidden=true;$('signOutBtn').hidden=true;say('authMessage',message)}
+async function signOut(){await supabase.auth.signOut();showAuth('You have signed out.')}
+async function authorize(){
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user){showAuth();return}
+ const {data:profile,error}=await supabase.from('profiles').select('email,full_name,role').eq('id',user.id).maybeSingle();
+ if(error){showAuth('Unable to verify the account role. Please refresh and try again.');return}
+ $('authGate').hidden=true;
+ if(profile?.role!=='admin'){
+  $('adminApp').hidden=true;$('denied').hidden=false;$('signOutBtn').hidden=false;
+  say('deniedMessage','Signed in as '+(user.email||'an unrecognised account')+'. Contact the system owner if this account should have administrator access.');
+  return;
+ }
+ $('denied').hidden=true;$('adminApp').hidden=false;$('signOutBtn').hidden=false;
+ $('adminIdentity').textContent=(profile.full_name||user.email||'Administrator')+' · '+user.email;
+ await loadOverview();
+}
+async function count(query){const {count,error}=await query;return error?null:(count??0)}
+async function loadOverview(){
+ $('refreshBtn').disabled=true;say('refreshMessage','Loading shared platform statistics…');
+ const jobs=[
+  count(supabase.from('profiles').select('id',{count:'exact',head:true})),
+  count(supabase.from('enquiries').select('id',{count:'exact',head:true})),
+  count(supabase.from('conversations').select('id',{count:'exact',head:true})),
+  count(supabase.from('call_sessions').select('id',{count:'exact',head:true})),
+  count(supabase.from('content_reports').select('id',{count:'exact',head:true}).in('status',['open','reviewing'])),
+  count(supabase.from('equipment_listings').select('id',{count:'exact',head:true}).eq('status','pending_review')),
+  count(supabase.from('supplier_verifications').select('id',{count:'exact',head:true}).eq('review_status','pending')),
+  count(supabase.from('companies').select('id',{count:'exact',head:true})),
+  count(supabase.from('marketplace_orders').select('id',{count:'exact',head:true}))
+ ];
+ const values=await Promise.all(jobs);
+ const ids=['mProfiles','mEnquiries','mConversations','mCalls','mReports','mListings','mVerifications','mCompanies','mOrders'];
+ values.forEach((v,i)=>$(ids[i]).textContent=v===null?'—':Number(v).toLocaleString());
+ const unavailable=values.filter(v=>v===null).length;
+ say('refreshMessage',unavailable?('Overview refreshed. '+unavailable+' metric(s) are unavailable to this account or could not be loaded; use the detailed module for the exact status.'):'Overview refreshed from the shared database.');
+ $('refreshBtn').disabled=false;
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;say('authMessage','Signing in…');const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){say('authMessage','Sign-in failed: '+error.message);return}await authorize()});
+$('googleBtn').onclick=async()=>{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin/'}});if(error)say('authMessage','Google sign-in failed: '+error.message)};
+$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){say('authMessage','Enter the existing administrator email first.');return}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/admin/'});say('authMessage',error?'Password reset could not be sent: '+error.message:'Password reset email requested. Check the inbox for '+email+'.')};
+$('refreshBtn').onclick=loadOverview;$('signOutBtn').onclick=signOut;$('deniedSignOut').onclick=signOut;
+supabase.auth.onAuthStateChange(()=>setTimeout(authorize,0));
+authorize();
+</script>
+</body></html>
