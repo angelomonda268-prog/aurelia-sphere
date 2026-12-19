@@ -32,7 +32,7 @@ async function refresh(){
  const admin=profile.role==='admin';
  $('userRole').textContent=admin?'Administrator access':'Customer account';
  $('adminArea').hidden=!admin; $('customerArea').hidden=admin;
- if(admin) await loadAdmin(); else await loadMine(user.id);
+ if(admin) { await loadAdmin(); await loadAdminExtras(); } else { await loadMine(user.id); await loadChat(); }
 }
 async function loadMine(uid){
  const {data,error}=await supabase.from('enquiries').select('id,service,message,status,created_at').eq('user_id',uid).order('created_at',{ascending:false});
@@ -50,6 +50,93 @@ async function loadAdmin(){
  $('adminEnquiries').querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.save;const status=document.querySelector('[data-status="'+id+'"]').value;const admin_notes=document.querySelector('[data-notes="'+id+'"]').value;const {error}=await supabase.from('enquiries').update({status,admin_notes,updated_at:new Date().toISOString()}).eq('id',id);say('adminMessage',error?'Update failed: '+error.message:'Enquiry updated.');if(!error)await loadAdmin()}));
 }
 async function loadPublicServices(){const {data,error}=await supabase.from('services').select('title,description,category').eq('is_published',true).order('sort_order');if(error||!data?.length)return;const grid=document.querySelector('#services .cards');if(grid)grid.innerHTML=data.map((x,i)=>'<article class="card reveal show"><div class="symbol">'+['✧','⌘','◈','↗','▦','◎'][i%6]+'</div><small class="gold">'+esc(x.category)+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.description)+'</p></article>').join('')} 
+
+let activeConversationId=null;
+let activeMessageChannel=null;
+async function loadChat(){
+ const result=await supabase.auth.getUser();const user=result.data.user;if(!user)return;
+ const q=await supabase.from('conversation_members').select('conversation_id,conversations(id,title,kind)').eq('user_id',user.id).order('joined_at',{ascending:false});
+ if(q.error){say('chatNotice','Could not load conversations: '+q.error.message);return}
+ const items=(q.data||[]).filter(x=>x.conversations);
+ $('chatList').innerHTML=items.length?items.map(x=>'<button class="chatItem" data-chat-id="'+x.conversations.id+'" type="button">'+esc(x.conversations.title||'Conversation')+'</button>').join(''):'<p class="note">No conversations yet.</p>';
+ $('chatList').querySelectorAll('[data-chat-id]').forEach(b=>b.addEventListener('click',()=>openChat(b.dataset.chatId,b.textContent)));
+}
+async function openChat(id,title){
+ activeConversationId=id;$('chatTitle').textContent=title||'Conversation';
+ if(activeMessageChannel){await supabase.removeChannel(activeMessageChannel);activeMessageChannel=null}
+ await loadMessages();
+ activeMessageChannel=supabase.channel('chat-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},()=>loadMessages()).subscribe();
+}
+async function loadMessages(){
+ if(!activeConversationId)return;
+ const q=await supabase.from('messages').select('*').eq('conversation_id',activeConversationId).is('deleted_at',null).order('created_at',{ascending:true}).limit(100);
+ if(q.error){$('chatMessages').textContent=q.error.message;return}
+ const auth=await supabase.auth.getUser();const user=auth.data.user;let html='';
+ for(const m of q.data||[]){
+  let fileHtml='';
+  if(m.attachment_path){
+   const signed=await supabase.storage.from('user-media').createSignedUrl(m.attachment_path,3600);
+   if(signed.data&&signed.data.signedUrl){
+    const url=esc(signed.data.signedUrl);
+    if(m.message_type==='image')fileHtml='<img src="'+url+'" alt="Shared image">';
+    else if(m.message_type==='video')fileHtml='<video controls playsinline src="'+url+'"></video>';
+    else if(m.message_type==='audio')fileHtml='<audio controls src="'+url+'"></audio>';
+    else fileHtml='<a target="_blank" rel="noopener" href="'+url+'">Download '+esc(m.attachment_name||'file')+'</a>';
+   }
+  }
+  html+='<div class="chatMsg '+(m.sender_id===user.id?'mine':'')+'">'+(m.body?esc(m.body):'')+fileHtml+'<small>'+new Date(m.created_at).toLocaleString()+'</small></div>';
+ }
+ $('chatMessages').innerHTML=html||'<p class="note">No messages yet. Say hello.</p>';
+ $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+}
+$('startChatBtn').addEventListener('click',async()=>{
+ const email=$('newChatEmail').value.trim();if(!email){say('chatNotice','Enter a registered email address.');return}
+ const q=await supabase.rpc('start_direct_conversation',{target_email:email});
+ if(q.error){say('chatNotice',q.error.message);return}
+ say('chatNotice','Conversation ready.');await loadChat();await openChat(q.data,email);$('newChatEmail').value='';
+});
+$('chatForm').addEventListener('submit',async e=>{
+ e.preventDefault();const body=$('chatText').value.trim();if(!body||!activeConversationId){say('chatNotice','Choose a conversation and write a message.');return}
+ const auth=await supabase.auth.getUser();const user=auth.data.user;
+ const q=await supabase.from('messages').insert({conversation_id:activeConversationId,sender_id:user.id,body:body,message_type:'text'});
+ if(q.error){say('chatNotice','Message failed: '+q.error.message);return}
+ $('chatText').value='';await loadMessages();
+});
+$('uploadFileBtn').addEventListener('click',async()=>{
+ const file=$('chatFile').files[0];if(!file||!activeConversationId){say('chatNotice','Choose a conversation and a file.');return}
+ if(file.size>52428800){say('chatNotice','Maximum file size is 50 MB.');return}
+ const auth=await supabase.auth.getUser();const user=auth.data.user;
+ const path=activeConversationId+'/'+user.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ say('chatNotice','Uploading…');$('uploadFileBtn').disabled=true;
+ const up=await supabase.storage.from('user-media').upload(path,file,{contentType:file.type,upsert:false});
+ if(up.error){$('uploadFileBtn').disabled=false;say('chatNotice',up.error.message);return}
+ const kind=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'file';
+ const msg=await supabase.from('messages').insert({conversation_id:activeConversationId,sender_id:user.id,message_type:kind,attachment_path:path,attachment_name:file.name,mime_type:file.type,size_bytes:file.size});
+ $('uploadFileBtn').disabled=false;
+ if(msg.error){say('chatNotice','Upload succeeded but message save failed: '+msg.error.message);return}
+ $('chatFile').value='';say('chatNotice','File shared.');await loadMessages();
+});
+async function loadAdminExtras(){
+ const results=await Promise.all([
+  supabase.from('messages').select('id',{count:'exact',head:true}),
+  supabase.from('conversations').select('id',{count:'exact',head:true}),
+  supabase.from('call_sessions').select('id',{count:'exact',head:true}),
+  supabase.from('content_reports').select('id',{count:'exact',head:true}).in('status',['open','reviewing']),
+  supabase.from('profiles').select('email,full_name,role,created_at').order('created_at',{ascending:false}).limit(100),
+  supabase.from('content_reports').select('id,reason,details,status,created_at').order('created_at',{ascending:false}).limit(50),
+  supabase.from('announcements').select('title,body,is_published,created_at').order('created_at',{ascending:false}).limit(20)
+ ]);
+ $('adminMessagesCount').textContent=results[0].count??'—';$('adminConversationsCount').textContent=results[1].count??'—';$('adminCallsCount').textContent=results[2].count??'—';$('adminReportsCount').textContent=results[3].count??'—';
+ $('adminUsers').innerHTML=results[4].error?'Unable to load users.':(results[4].data||[]).map(x=>'<p>'+esc(x.full_name||'Customer')+' — '+esc(x.email)+' · '+esc(x.role)+'</p>').join('');
+ $('adminReports').innerHTML=results[5].error?'Unable to load reports.':(results[5].data||[]).map(x=>'<p><b>'+esc(x.reason)+'</b> · '+esc(x.status)+'<br>'+esc(x.details||'')+'</p>').join('')||'<p class="note">No reports yet.</p>';
+ $('adminAnnouncements').innerHTML=(results[6].data||[]).map(x=>'<p><b>'+esc(x.title)+'</b> · '+(x.is_published?'Published':'Draft')+'<br>'+esc(x.body)+'</p>').join('');
+}
+$('announcementForm').addEventListener('submit',async e=>{
+ e.preventDefault();const auth=await supabase.auth.getUser();const user=auth.data.user;
+ const q=await supabase.from('announcements').insert({title:$('announcementTitle').value.trim(),body:$('announcementBody').value.trim(),is_published:$('announcementPublish').checked,created_by:user.id});
+ say('adminMessage',q.error?'Could not save: '+q.error.message:'Announcement saved.');if(!q.error){e.currentTarget.reset();await loadAdminExtras()}
+});
+
 document.querySelectorAll('[data-oauth="google"]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;say('authMessage','Connecting securely to Google…');const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://aurelia-sphere.vercel.app/'}});if(error){say('authMessage','Google sign-in failed: '+error.message);button.disabled=false}}));
 $('signInBtn').addEventListener('click',async()=>{say('authMessage','Signing in…');const {error}=await supabase.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});say('authMessage',error?error.message:'Signed in successfully.');if(!error)await refresh()});
 $('signUpBtn').addEventListener('click',async()=>{say('authMessage','Creating account…');const {data,error}=await supabase.auth.signUp({email:$('authEmail').value.trim(),password:$('authPassword').value,options:{data:{full_name:$('authName').value.trim()},emailRedirectTo:'https://aurelia-sphere.vercel.app/#portal'}});say('authMessage',error?error.message:(data.session?'Account created.':'Check your email to confirm your account, then sign in.'));if(data.session)await refresh()});
