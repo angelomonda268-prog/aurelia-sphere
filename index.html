@@ -309,6 +309,7 @@ strategy:"Business strategy is a set of choices about which customers to serve, 
  roadmap:"A beginner-friendly learning path: 1) Learn HTML structure. 2) Practise CSS layout and responsive design. 3) Learn JavaScript fundamentals. 4) Build three small projects. 5) Learn Git and GitHub. 6) Publish a website. 7) Then explore databases, authentication, APIs and security."
 };
 function mondaAdd(text,who='bot',links=[]){
+ if(who==='bot')mondaPlaySound('reply');
  const box=$('mondaMessages');const item=document.createElement('div');item.className='mondaBubble '+(who==='user'?'mondaUser':'mondaBot');item.textContent=text;box.appendChild(item);
  if(links.length){const row=document.createElement('div');row.className='mondaBubble mondaBot';links.forEach((link,i)=>{if(i)row.append('  ·  ');const a=document.createElement('a');a.className='mondaLink';a.href=link.href;a.textContent=link.label;a.addEventListener('click',()=>{$('mondaChatWidget').classList.remove('open')});row.appendChild(a)});box.appendChild(row)}
  box.scrollTop=box.scrollHeight;
