@@ -7,6 +7,10 @@ Responsive corporate website with a Supabase-powered customer portal and adminis
 ## Live website
 https://aurelia-sphere.vercel.app
 
+## Unified administration
+- One protected Admin Console at https://aurelia-sphere.vercel.app/admin/ manages access to both the corporate website controls and the equipment marketplace controls.
+- Both sections use the same Supabase project, authentication session and existing `profiles.role = 'admin'` account. No second administrator account is created.
+
 ## Contact
 - Email: aureliasphere254@gmail.com
 - WhatsApp: +254 752 790 855
