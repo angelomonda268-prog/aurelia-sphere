@@ -117,7 +117,8 @@ async function joinLiveKitCall(call){
   liveRoom.on(RoomEvent.TrackUnsubscribed,track=>track.detach().forEach(el=>el.remove()));
   liveRoom.on(RoomEvent.Disconnected,()=>{setCallStatus('Call disconnected.');$('endCallBtn').hidden=true;clearCallMedia();liveRoom=null;activeCallId=null});
   await liveRoom.connect(data.url,data.token);
-  await liveRoom.localParticipant.setMicrophoneEnabled(true);\n  stopCallRingtone();mondaPlaySound('call-connected');
+  await liveRoom.localParticipant.setMicrophoneEnabled(true);
+  stopCallRingtone();mondaPlaySound('call-connected');
   if(call.call_type==='video')await liveRoom.localParticipant.setCameraEnabled(true);
   liveRoom.localParticipant.videoTrackPublications.forEach(pub=>{if(pub.track)attachLiveTrack(pub.track)});
   $('endCallBtn').hidden=false;
@@ -135,7 +136,8 @@ async function beginCall(type){
  if(created.error){setCallStatus('Could not start call: '+created.error.message);return}
  activeCallId=created.data.id;
  $('endCallBtn').hidden=false;
- setCallStatus('Calling… waiting for the other participant to answer.');\n startCallRingtone();
+ setCallStatus('Calling… waiting for the other participant to answer.');
+ startCallRingtone();
  if(outgoingCallChannel)await supabase.removeChannel(outgoingCallChannel);
  outgoingCallChannel=supabase.channel('call-state-'+activeCallId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'call_sessions',filter:'id=eq.'+activeCallId},async payload=>{
   if(payload.new.status==='accepted'){stopCallRingtone();await joinLiveKitCall(payload.new)}
@@ -313,7 +315,8 @@ function mondaAdd(text,who='bot',links=[]){
 }
 function mondaRespond(raw){
  const q=raw.toLowerCase().trim();let key='support';
- if(/business structure|sole propriet|partnership|limited liability|company registration|legal structure/.test(q))key='structures';\n else if(/what is a business|define business|business fundamentals|business basics|business meaning/.test(q))key='business';
+ if(/business structure|sole propriet|partnership|limited liability|company registration|legal structure/.test(q))key='structures';
+ else if(/what is a business|define business|business fundamentals|business basics|business meaning/.test(q))key='business';
  else if(/business model|business model canvas|customer segments|value proposition/.test(q))key='model';
  else if(/marketing|4 ps|product price place|promotion/.test(q))key='marketing';
  else if(/finance|accounting|budget|cash flow|income statement|balance sheet/.test(q))key='finance';
@@ -350,7 +353,8 @@ function mondaRespond(raw){
  else if(/where|location|kenya|international|country/.test(q))key='location';
  else if(/help|support|human|person|agent/.test(q))key='support';
  let links=[];
- if(['business','structures','model','marketing','finance','operations','people','management','swot','risk','plan','teaching','entrepreneur','startup','sales','strategy'].includes(key))links=[{label:'Explore AURELIA SPHERE services',href:'#services'}];\n if(key==='services')links=[{label:'Explore services',href:'#services'}];
+ if(['business','structures','model','marketing','finance','operations','people','management','swot','risk','plan','teaching','entrepreneur','startup','sales','strategy'].includes(key))links=[{label:'Explore AURELIA SPHERE services',href:'#services'}];
+ if(key==='services')links=[{label:'Explore services',href:'#services'}];
  if(key==='start')links=[{label:'View services',href:'#services'},{label:'Send an enquiry',href:'#contact'}];
  if(key==='portal')links=[{label:'Open client portal',href:'#portal'}];
  if(key==='contact')links=[{label:'Contact section',href:'#contact'},{label:'WhatsApp us',href:'https://wa.me/254752790855'},{label:'Email us',href:'mailto:aureliasphere254@gmail.com'}];
