@@ -3,56 +3,75 @@
 **Technology, Designed for Progress.**  
 Your Digital Partner. Your Growth Partner. / Mshirika wako wa kidigitali, mshirika wako wa maendeleo.
 
-## Live website
+## Production website
 https://aurelia-sphere.vercel.app
 
-## Public website sections
+## Public sections
 - Home and company overview
-- Services: AI, software, design, marketing, digital products and consulting
-- Products and solution areas
-- Portfolio capability demonstrations
+- Services: AI, software, design, digital marketing, digital products and consulting
+- Products and solutions
+- Portfolio and capability showcase
 - Founder profile
-- Insights and contact
+- Insights / blog feed
+- Contact and project enquiry
 
-## Platform architecture
-- Static HTML, CSS and JavaScript frontend; no framework build step.
-- Wix Headless is the business backend.
-- Wix Blog is enabled.
-- Wix CMS and Wix Forms are installed.
-- A Wix Forms enquiry form was created and its fields and dashboard summary were verified.
-- The public contact form is wired to the Wix visitor-token and form-submission endpoints.
-- GitHub is the source repository: https://github.com/angelomonda268-prog/aurelia-sphere
-- Vercel production project: `aurelia-sphere`
-- No Supabase SDK, database, authentication, storage or edge functions are used by the new public pages.
+## Architecture
+- Responsive static HTML, CSS and JavaScript frontend.
+- Wix Headless is the backend for content, blog and enquiry submissions.
+- Wix CMS stores the editable services, products, portfolio and founder content.
+- Wix Blog supplies live articles to the Insights section.
+- Wix Forms receives contact enquiries.
+- GitHub is the source repository.
+- Vercel hosts the production website.
+- The new public website does not use Supabase.
+
+## Wix CMS collections
+All four collections are public-read and administrator-editable:
+- `AS_Services` — 6 published service records.
+- `AS_Products` — 3 published solution/product records.
+- `AS_Portfolio` — 4 published capability records.
+- `AS_Team` — Founder profile for Angelo Monda Arani.
+
+The public site fetches published records at runtime using a Wix anonymous visitor token. If the CMS request is unavailable, the static page copy remains as a fallback.
+
+## Wix Blog and Forms
+- Wix Blog is enabled. Published blog posts are loaded into the homepage Insights section.
+- Wix Forms is installed.
+- Form: `Aurelia Sphere — Project Enquiry`
+- Form ID: `7da3adc4-dcae-4d24-bfb2-764be1a8c402`
+- Form fields: name, required email, optional phone and required project message.
+- Form schema summary was verified to contain all four input fields.
+- A temporary test submission was accepted by the visitor-token endpoint; the site-owner query showed no persisted test submission.
+
+## Wix site settings
+- Site ID: `bc2b9177-5c22-499b-bd9d-72d9bffc2411`
+- Wix site: https://headless-pscauwmbtht-angelomonda268-140e.wix-site-host.com/
+- Language: English
+- Region: Kenya
+- Currency: KES
+- Time zone: Africa/Nairobi
+- Public OAuth client ID: `dc3d1190-f27a-46a0-b462-289b1bb0f0b8`
+- Allowed production origin: `aurelia-sphere.vercel.app`
 
 ## Administration
-The `/admin/` route opens the Wix owner dashboard. Wix manages owner authentication and permissions. Use Wix CMS for collections, Wix Blog for articles, Wix Forms for enquiries and Wix Media Manager for media uploads.
+Open `/admin/` on the production site. It links to the Wix owner dashboard and the specific CMS collections, blog, Forms submissions and site settings. Wix enforces owner authentication and permissions; the public admin landing page contains no private credentials.
 
-**Current content limitation:** the public homepage's service descriptions, solution cards, portfolio capability copy, founder profile and insight preview cards are currently static HTML maintained in GitHub. Wix CMS is installed but those homepage sections are not yet connected to CMS collections. Wix Blog is enabled but its live posts are not yet fetched into the homepage's Insights section. The founder portrait is currently a placeholder.
-
-## Wix backend
-- Site ID: `bc2b9177-5c22-499b-bd9d-72d9bffc2411`
-- Published Wix site: https://headless-pscauwmbtht-angelomonda268-140e.wix-site-host.com/
-- Region: Kenya (`KE`)
-- Currency: `KES`
-- Time zone: `Africa/Nairobi`
-- Wix CMS: installed
-- Wix Forms: installed
-- Wix Blog: installed
-- Enquiry form: `Aurelia Sphere — Project Enquiry`
-- Form ID: `7da3adc4-dcae-4d24-bfb2-764be1a8c402`
+- [Wix site dashboard](https://manage.wix.com/dashboard/bc2b9177-5c22-499b-bd9d-72d9bffc2411)
+- [Wix CMS](https://manage.wix.com/dashboard/bc2b9177-5c22-499b-bd9d-72d9bffc2411/wix-cms)
+- [Wix Blog](https://manage.wix.com/dashboard/bc2b9177-5c22-499b-bd9d-72d9bffc2411/blog)
+- [Wix Forms submissions](https://manage.wix.com/dashboard/bc2b9177-5c22-499b-bd9d-72d9bffc2411/wix-forms/form/7da3adc4-dcae-4d24-bfb2-764be1a8c402/submissions)
 
 ## Contact
 - Email: aureliasphere254@gmail.com
 - WhatsApp / Phone: +254 752 790 855
 
 ## Deployment
-The live Vercel production deployment was created from the latest files fetched from GitHub and is READY. The production domain is `https://aurelia-sphere.vercel.app`.
+Production Vercel project: `aurelia-sphere`  
+Production URL: https://aurelia-sphere.vercel.app
 
-Automatic GitHub-to-Vercel integration could not be enabled because Vercel reports that the GitHub integration must first be installed for the team. Until that is connected, changes should be committed to GitHub and deployed to Vercel manually.
+The latest frontend is deployed manually from the latest GitHub source files because the Vercel team reports that its GitHub integration is not installed. To enable automatic deployments, install the Vercel GitHub App for the team and connect this repository.
 
-## Remaining verification
-- Submit a real enquiry from the public Vercel site and confirm it appears in Wix Forms.
-- Connect Wix CMS collections and Wix Blog posts to the public homepage so content edits flow through automatically.
-- Replace the founder portrait placeholder with an approved image in Wix Media.
-- Test on Android and desktop browsers.
+## Remaining manual content
+- Upload the approved founder portrait to Wix Media and set the `image` field in `AS_Team`.
+- Publish Wix Blog posts to populate Insights.
+- Test the enquiry form in a normal mobile browser from the public production domain. The API-level visitor-token test passed, but a full browser CORS/UX test has not been independently completed.
