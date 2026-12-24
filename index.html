@@ -69,5 +69,59 @@ $("enquiry").addEventListener("submit",async e=>{
  }catch(err){status.textContent="We could not submit this form right now. Please use WhatsApp or email below. "+err.message;}
  finally{button.disabled=false;button.textContent="Send enquiry ↗";}
 });
+
+async function wixQueryCollection(collectionId){
+ const token=await getWixToken();
+ const response=await fetch("https://www.wixapis.com/wix-data/v2/items/query",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({dataCollectionId:collectionId,query:{filter:{status:"PUBLISHED"},sort:[{fieldName:"sortOrder",order:"ASC"}],paging:{limit:50,offset:0}}})});
+ if(!response.ok)throw new Error("Wix CMS query failed for "+collectionId);
+ const data=await response.json();return data.dataItems||[];
+}
+function createCard(icon,title,description,href,label){
+ const article=document.createElement("article");article.className="card";
+ const ico=document.createElement("div");ico.className="ico";ico.textContent=icon||"✦";
+ const heading=document.createElement("h3");heading.textContent=title||"";
+ const paragraph=document.createElement("p");paragraph.textContent=description||"";
+ article.append(ico,heading,paragraph);
+ if(href){const link=document.createElement("a");link.className="more";link.href=href;link.textContent=label||"Learn more →";article.append(link);}
+ return article;
+}
+function createProduct(title,category,description,href){
+ const article=document.createElement("article");article.className="product";
+ const tag=document.createElement("span");tag.className="tag";tag.textContent=category||"DIGITAL SOLUTION";
+ const heading=document.createElement("h3");heading.textContent=title||"";
+ const paragraph=document.createElement("p");paragraph.textContent=description||"";
+ article.append(tag,heading,paragraph);
+ const link=document.createElement("a");link.href=href||"#contact";link.textContent="Enquire about this solution →";article.append(link);return article;
+}
+function createProject(item,index){
+ const article=document.createElement("article");article.className="project";
+ const number=document.createElement("div");number.className="number";number.textContent=String(index+1).padStart(2,"0");
+ const heading=document.createElement("h3");heading.textContent=item.title||"";
+ const paragraph=document.createElement("p");paragraph.textContent=item.summary||item.description||"";
+ article.append(number,heading,paragraph);
+ if(item.projectUrl){const link=document.createElement("a");link.href=item.projectUrl;link.target="_blank";link.rel="noopener";link.textContent="View project →";link.style.cssText="display:inline-block;margin-top:14px;color:#bdb1ff;font-size:11px;font-weight:700";article.append(link);}
+ return article;
+}
+async function loadWixManagedContent(){
+ try{
+  const [services,products,projects,team]=await Promise.all([wixQueryCollection("AS_Services"),wixQueryCollection("AS_Products"),wixQueryCollection("AS_Portfolio"),wixQueryCollection("AS_Team")]);
+  if(services.length){const grid=document.querySelector("#services .cards");if(grid){grid.replaceChildren(...services.map(x=>createCard(x.data.icon,x.data.title,x.data.shortDescription,"#contact","Discuss this service →")));}}
+  if(products.length){const grid=document.querySelector("#products .productGrid");if(grid){grid.replaceChildren(...products.map(x=>createProduct(x.data.title,x.data.category,x.data.shortDescription,x.data.externalLink)));}}
+  if(projects.length){const grid=document.querySelector("#portfolio .portfolio");if(grid){grid.replaceChildren(...projects.map((x,i)=>createProject(x.data,i)));}}
+  if(team.length){const person=team[0].data;const panel=document.querySelector(".founder");if(panel){const heading=panel.querySelector("h3");const role=panel.querySelector(".role");const bio=panel.querySelector("div:last-child p");if(heading)heading.textContent=person.name||heading.textContent;if(role)role.textContent=person.role||role.textContent;if(bio&&person.bio)bio.textContent=person.bio.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();const portrait=panel.querySelector(".portrait");if(portrait&&person.image){portrait.textContent="";portrait.style.backgroundImage="url("+JSON.stringify(person.image)+")";portrait.style.backgroundSize="cover";portrait.style.backgroundPosition="center";portrait.setAttribute("aria-label","Founder portrait");}}}
+ }catch(error){console.warn("Wix CMS content is temporarily unavailable; showing the static website content.",error);}
+}
+async function loadWixBlog(){
+ try{
+  const token=await getWixToken();
+  const response=await fetch("https://www.wixapis.com/blog/v3/posts/query",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({query:{sort:[{fieldName:"firstPublishedDate",order:"DESC"}],paging:{limit:6}}})});
+  if(!response.ok)return;
+  const result=await response.json();const posts=result.posts||[];if(!posts.length)return;
+  const grid=document.querySelector("#insights .insights");if(!grid)return;grid.replaceChildren();
+  posts.forEach(post=>{const article=document.createElement("article");article.className="insight";const date=document.createElement("small");date.textContent="AURELIA SPHERE · INSIGHTS";const title=document.createElement("h3");title.textContent=post.title||"Article";const excerpt=document.createElement("p");excerpt.textContent=post.excerpt||"Read the latest article from AURELIA SPHERE.";const link=document.createElement("a");link.href=post.url?.base&&post.url?.path?post.url.base+post.url.path:"https://headless-pscauwmbtht-angelomonda268-140e.wix-site-host.com/blog";link.target="_blank";link.rel="noopener";link.textContent="Read article →";article.append(date,title,excerpt,link);grid.append(article);});
+ }catch(error){console.warn("Wix Blog content is temporarily unavailable.",error);}
+}
+loadWixManagedContent();
+loadWixBlog();
 </script>
 </body></html>
