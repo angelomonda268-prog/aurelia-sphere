@@ -63,7 +63,7 @@ $("enquiry").addEventListener("submit",async e=>{
  try{
   const values=Object.fromEntries(new FormData(form).entries());
   const token=await getWixToken();
-  const response=await fetch(WIX_SUBMISSION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({submission:{formId:WIX_FORM_ID,submissions:{first_name_f409:values.first_name,email_673d:values.email,phone_6a4b:values.phone||"",message_7634:values.message}}})});
+  const response=await fetch(WIX_SUBMISSION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({submission:{formId:WIX_FORM_ID,submissions:{first_name_f409:values.first_name,email_673d:values.email,...(values.phone?{phone_6a4b:values.phone}:{}),message_7634:values.message}}})});
   if(!response.ok){const detail=await response.text();throw new Error(detail.slice(0,220)||"The enquiry could not be submitted.");}
   form.reset();status.textContent="Thank you. Your enquiry has been received by AURELIA SPHERE.";
  }catch(err){status.textContent="We could not submit this form right now. Please use WhatsApp or email below. "+err.message;}
