@@ -114,7 +114,7 @@ async function loadWixManagedContent(){
 async function loadWixBlog(){
  try{
   const token=await getWixToken();
-  const response=await fetch("https://www.wixapis.com/blog/v3/posts/query",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({query:{sort:[{fieldName:"firstPublishedDate",order:"DESC"}],paging:{limit:6}}})});
+  const response=await fetch("https://www.wixapis.com/blog/v3/posts/query",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({fieldsets:["URL"],query:{sort:[{fieldName:"firstPublishedDate",order:"DESC"}],paging:{limit:6}}})});
   if(!response.ok)return;
   const result=await response.json();const posts=result.posts||[];if(!posts.length)return;
   const grid=document.querySelector("#insights .insights");if(!grid)return;grid.replaceChildren();
