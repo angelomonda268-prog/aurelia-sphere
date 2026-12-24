@@ -3,48 +3,56 @@
 **Technology, Designed for Progress.**  
 Your Digital Partner. Your Growth Partner. / Mshirika wako wa kidigitali, mshirika wako wa maendeleo.
 
-## Website
-A responsive technology-company website for AI solutions, software engineering, digital design, digital products, technology consulting and digital growth.
+## Live website
+https://aurelia-sphere.vercel.app
 
-## Public sections
-- Home
-- About
-- Services
-- Products & solutions
-- Portfolio / capability demonstrations
+## Public website sections
+- Home and company overview
+- Services: AI, software, design, marketing, digital products and consulting
+- Products and solution areas
+- Portfolio capability demonstrations
 - Founder profile
-- Insights
-- Contact and project enquiry
+- Insights and contact
 
-## Technology
-- Static HTML, CSS and JavaScript frontend (no framework build step).
-- Wix Headless is the backend platform.
+## Platform architecture
+- Static HTML, CSS and JavaScript frontend; no framework build step.
+- Wix Headless is the business backend.
 - Wix Blog is enabled.
 - Wix CMS and Wix Forms are installed.
-- Project enquiries are submitted to Wix Forms using the site's public Headless OAuth client.
-- GitHub is the source repository.
-- Vercel is the intended hosting and deployment platform.
-- No Supabase SDK, database, authentication, storage or edge functions are used by the new frontend.
+- A Wix Forms enquiry form was created and its fields and dashboard summary were verified.
+- The public contact form is wired to the Wix visitor-token and form-submission endpoints.
+- GitHub is the source repository: https://github.com/angelomonda268-prog/aurelia-sphere
+- Vercel production project: `aurelia-sphere`
+- No Supabase SDK, database, authentication, storage or edge functions are used by the new public pages.
 
 ## Administration
-The `/admin/` route links to the Wix owner dashboard. Wix handles owner authentication and permissions. Content currently written in the static homepage (service descriptions, solution cards, portfolio copy and founder profile text) is maintained in GitHub source. Wix CMS has been installed but those sections are not yet wired to CMS collections. The enquiry form submissions are managed in Wix Forms.
+The `/admin/` route opens the Wix owner dashboard. Wix manages owner authentication and permissions. Use Wix CMS for collections, Wix Blog for articles, Wix Forms for enquiries and Wix Media Manager for media uploads.
+
+**Current content limitation:** the public homepage's service descriptions, solution cards, portfolio capability copy, founder profile and insight preview cards are currently static HTML maintained in GitHub. Wix CMS is installed but those homepage sections are not yet connected to CMS collections. Wix Blog is enabled but its live posts are not yet fetched into the homepage's Insights section. The founder portrait is currently a placeholder.
+
+## Wix backend
+- Site ID: `bc2b9177-5c22-499b-bd9d-72d9bffc2411`
+- Published Wix site: https://headless-pscauwmbtht-angelomonda268-140e.wix-site-host.com/
+- Region: Kenya (`KE`)
+- Currency: `KES`
+- Time zone: `Africa/Nairobi`
+- Wix CMS: installed
+- Wix Forms: installed
+- Wix Blog: installed
+- Enquiry form: `Aurelia Sphere — Project Enquiry`
+- Form ID: `7da3adc4-dcae-4d24-bfb2-764be1a8c402`
 
 ## Contact
 - Email: aureliasphere254@gmail.com
 - WhatsApp / Phone: +254 752 790 855
 
-## Wix site
-- Site ID: bc2b9177-5c22-499b-bd9d-72d9bffc2411
-- Wix site: https://headless-pscauwmbtht-angelomonda268-140e.wix-site-host.com/
-- Enquiry form: Aurelia Sphere — Project Enquiry
-- Form ID: 7da3adc4-dcae-4d24-bfb2-764be1a8c402
-
 ## Deployment
-The intended Vercel team project is `aurelia-sphere`. Connect the GitHub repository and deploy the production branch. The production domain currently attached to the existing Vercel project is `aurelia-sphere.vercel.app`.
+The live Vercel production deployment was created from the latest files fetched from GitHub and is READY. The production domain is `https://aurelia-sphere.vercel.app`.
 
-## Known completion items
-- Add Vercel production origin to the Wix Headless OAuth app allow-list and test the enquiry form from the deployed domain.
-- Wire CMS collections for services, products, portfolio projects and founder profile so these sections can be edited in Wix and reflected automatically on the public website.
-- Connect Wix Blog posts to the Insights section.
-- Add the founder's approved portrait through Wix Media.
-- Test the form submission and dashboard workflow from Android and desktop browsers.
+Automatic GitHub-to-Vercel integration could not be enabled because Vercel reports that the GitHub integration must first be installed for the team. Until that is connected, changes should be committed to GitHub and deployed to Vercel manually.
+
+## Remaining verification
+- Submit a real enquiry from the public Vercel site and confirm it appears in Wix Forms.
+- Connect Wix CMS collections and Wix Blog posts to the public homepage so content edits flow through automatically.
+- Replace the founder portrait placeholder with an approved image in Wix Media.
+- Test on Android and desktop browsers.
